@@ -29,6 +29,7 @@ class AuditRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, nullable=False
     )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[str] = mapped_column(String(16), default="queued", nullable=False)
     axe_violations: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
 

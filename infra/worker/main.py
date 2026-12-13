@@ -12,16 +12,19 @@ import os
 import redis
 from rq import Queue, Worker
 
+from infra.app.observability import configure_logging
+
 
 def main() -> None:
-    logging.basicConfig(
-        level=os.environ.get("LOG_LEVEL", "INFO"),
-        format="%(asctime)s %(levelname)s %(name)s %(message)s",
-    )
+    configure_logging(os.environ.get("LOG_LEVEL", "INFO"))
     redis_url = os.environ.get("REDIS_URL", "redis://redis:6379/0")
     connection = redis.Redis.from_url(redis_url)
     queue = Queue("perspecta", connection=connection)
-    Worker([queue], connection=connection).work(with_scheduler=False)
+    logging.getLogger(__name__).info(
+        "RQ worker starting", extra={"queue": queue.name, "worker_name": os.environ.get("RQ_WORKER_NAME", "auto")}
+    )
+    # Delayed Retry intervals are moved back to the queue by RQ's scheduler.
+    Worker([queue], connection=connection).work(with_scheduler=True)
 
 
 if __name__ == "__main__":

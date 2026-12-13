@@ -102,3 +102,65 @@ low_vision→`failed` with a contrast failure, elderly_tamil→`gave_up`).
 Integration day: P2 ships `engine/runner.py` with that signature and the
 fake drops out with no worker changes. Job timeout is 600s, result TTL 24h
 (set at enqueue in `infra/app/main.py`).
+
+## Operations and zero-cost demo (Steps 7–8)
+
+The API and worker emit structured JSON logs. Each worker completion logs
+`audit_id`, persona, terminal status, duration, token count and reported model
+cost; worker exceptions are logged as `worker_job_failed` and remain visible
+in RQ's failed-job registry. API liveness is `/healthz`; `/readyz` checks
+Postgres and Redis. The built-in operations page is `/ops`; its JSON endpoint
+`/ops/metrics` reports queue depth, registered workers, active and failed jobs,
+audits in the last hour, p95 completed-audit duration, persona success rate,
+LLM tokens and cost.
+
+### Local 10-audit worker scaling demo
+
+```powershell
+docker compose up --build -d
+Start-Process powershell -ArgumentList '-NoExit','-Command','python -m infra.worker.autoscale_local'
+python -m infra.ops.fire_demo_audits --count 10
+```
+
+Open <http://localhost:8000/ops> and watch queue depth and worker replicas.
+The local autoscaler watches Redis and scales Compose workers between one and
+three (`MAX_WORKERS`), targeting two outstanding/active jobs per worker. Adjust
+the cap to fit the laptop. Stop the autoscaler with Ctrl+C, then stop the stack
+with `docker compose down`.
+
+This free demo deliberately keeps the browser worker on the laptop; it does
+not provide independent cloud worker scaling. For a public demo, the API and
+static frontend can use free web/static tiers, with Supabase Free Postgres,
+Upstash Redis Free, and Cloudflare R2 within quotas. Run the worker locally
+against those hosted services during the demo. Set `OPS_DASHBOARD_TOKEN` on
+the API before exposing `/ops` publicly. Set `TRUST_PROXY_HEADERS=true` only
+when a trusted ingress strips client-supplied forwarding headers. Use
+`AUDIT_RATE_LIMIT_PER_MINUTE` to adjust the Redis-backed per-IP POST limit.
+
+The root `render.yaml` describes a free Render API and static-site blueprint.
+At account setup, connect the public GitHub repository and supply the external
+service URLs and credentials through Render's environment-variable form. Use
+Supabase's Postgres connection string, Upstash's TLS Redis URL, and a
+Cloudflare R2 S3 endpoint (`S3_REGION=auto`) with a bucket created in advance.
+Create `DATABASE_URL`, `REDIS_URL`, `CORS_ORIGINS`, `OPS_DASHBOARD_TOKEN`,
+`S3_ENDPOINT_URL`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, and `S3_SECRET_ACCESS_KEY`
+as hosted environment variables; keep their values out of Git. Set the same
+database, Redis, and S3 credentials in your local ignored `.env` to run the
+worker with `docker-compose.worker-demo.yml`.
+
+The Render free API may sleep when idle. Supabase Free allows 500 MB per
+database and pauses projects after a week of inactivity; Upstash Redis Free
+allows 250 MB, 10 GB monthly bandwidth, and 500,000 commands; R2 includes
+10 GB-month storage, 1 million Class A and 10 million Class B operations,
+and free egress. Stay within those limits and use the mock engine for the
+zero-model-cost demonstration. Real LLM calls can cost money even when the
+hosting tier is free. Do not enable paid upgrades or provide a payment card
+for this zero-cost route.
+
+Free tiers have limits and may pause, expire, restart without persistence, or
+change. They are demo infrastructure, not a production SLO. The local queue
+autoscaler is for demonstration; hosted queue-depth autoscaling and alert
+delivery must use a platform feature that is verified to exist. Configure
+provider alerts on worker errors/failed-job growth and queue age before calling
+any deployment production-ready. Never expose a public Redis/Postgres port or
+put provider secrets in Git.

@@ -1,0 +1,24 @@
+# Free public-demo worker: run on the developer laptop and connect to hosted
+# free-tier Postgres, Redis and S3-compatible object storage. Start with:
+# docker compose -f docker-compose.worker-demo.yml up --build
+services:
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: perspecta-infra:demo
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env to the hosted Postgres URL}
+      REDIS_URL: ${REDIS_URL:?Set REDIS_URL in .env to the hosted Redis URL}
+      S3_ENDPOINT_URL: ${S3_CLOUD_ENDPOINT_URL:?Set S3_CLOUD_ENDPOINT_URL in .env}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_BUCKET: ${S3_BUCKET:?Set S3_BUCKET in .env}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?Set S3_ACCESS_KEY_ID in .env}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY in .env}
+      S3_PUBLIC_BASE_URL: ""
+      S3_PUBLIC_READ: "false"
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    command: ["python", "-m", "infra.worker.main"]
+    restart: unless-stopped

@@ -25,13 +25,6 @@ from shared.contracts import Action, Failure, PersonaResult, Step
 _PNG_1X1 = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII="
 )
-_TOKENS_COST = {
-    "blind": (1840, 0.0055),
-    "low_vision": (2310, 0.0069),
-    "elderly_tamil": (1590, 0.0048),
-}
-
-
 def _shot(audit_id: str, persona: str, n: int) -> str:
     key = storage.step_screenshot_key(audit_id, persona, n)
     return storage.upload_bytes(key, _PNG_1X1, "image/png")
@@ -45,7 +38,6 @@ def run_persona(persona: str, url: str, task: str, audit_id: str) -> PersonaResu
     started = time.perf_counter()
     time.sleep(float(os.environ.get("FAKE_RUN_SLEEP_S", "2")))
 
-    tokens, cost = _TOKENS_COST[persona]
     video_url = storage.upload_bytes(
         storage.video_key(audit_id, persona),
         b"Perspecta fake replay video (mock; real recording comes from the P2 engine).",
@@ -70,7 +62,7 @@ def run_persona(persona: str, url: str, task: str, audit_id: str) -> PersonaResu
         return PersonaResult(
             audit_id=audit_id, persona=persona, status="success", steps=steps,
             failure=None, video_url=video_url,
-            duration_s=time.perf_counter() - started, tokens=tokens, cost_usd=cost,
+            duration_s=time.perf_counter() - started, tokens=0, cost_usd=0.0,
         )
 
     if persona == "low_vision":
@@ -92,7 +84,7 @@ def run_persona(persona: str, url: str, task: str, audit_id: str) -> PersonaResu
                 fix_code='<button class="checkout-btn" style="color:#111111;background:#ffd814">Checkout</button>  <!-- contrast ratio >= 4.5:1 -->',
             ),
             video_url=video_url,
-            duration_s=time.perf_counter() - started, tokens=tokens, cost_usd=cost,
+            duration_s=time.perf_counter() - started, tokens=0, cost_usd=0.0,
         )
 
     if persona == "elderly_tamil":
@@ -117,7 +109,7 @@ def run_persona(persona: str, url: str, task: str, audit_id: str) -> PersonaResu
                 fix_code='<a class="cta" href="/checkout" style="font-size:18px;min-height:48px;padding:12px 20px">பணம் செலுத்து (Checkout)</a>  <!-- >=48px target, plain language -->',
             ),
             video_url=video_url,
-            duration_s=time.perf_counter() - started, tokens=tokens, cost_usd=cost,
+            duration_s=time.perf_counter() - started, tokens=0, cost_usd=0.0,
         )
 
     raise ValueError(f"unknown persona: {persona!r}")

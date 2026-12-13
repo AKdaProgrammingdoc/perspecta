@@ -13,22 +13,30 @@ Score v1: percentage of *finished* personas with status "success"
 
 import logging
 import os
+import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import timezone
+from pathlib import Path
 from urllib.parse import urlparse
 
 import redis
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from redis.exceptions import RedisError
-from rq import Queue
+from rq import Queue, Retry
 from sqlalchemy.orm import Session
+from sqlalchemy import text
+from starlette.responses import HTMLResponse
 
 from infra.app import storage
 from infra.app.db import get_db, init_db
 from infra.app.models import AuditRow, PersonaResultRow
+from infra.app.observability import configure_logging
+from infra.app.ops import snapshot as ops_snapshot
+from infra.worker.tasks import mark_job_failed
 
+configure_logging(os.environ.get("LOG_LEVEL", "INFO"))
 logger = logging.getLogger(__name__)
 from shared.contracts import AuditReport, AuditRequest, PersonaResult
 
@@ -85,9 +93,52 @@ def _compute_score(rows: list[PersonaResultRow]) -> int:
     return round(100 * successes / len(finished))
 
 
+def _client_ip(request: Request) -> str:
+    # Only trust forwarding headers when the app is behind a trusted ingress.
+    if os.environ.get("TRUST_PROXY_HEADERS", "false").lower() in {"1", "true", "yes"}:
+        cloudflare_ip = request.headers.get("cf-connecting-ip", "").strip()
+        if cloudflare_ip:
+            return cloudflare_ip[:64]
+        # Trusted ingress should append the observed client address on the
+        # right, after any untrusted client-supplied values.
+        forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
+        if forwarded:
+            return forwarded[:64]
+    return request.client.host if request.client else "unknown"
+
+
+def _enforce_audit_rate_limit(request: Request) -> None:
+    limit = int(os.environ.get("AUDIT_RATE_LIMIT_PER_MINUTE", "10"))
+    if limit <= 0:
+        return
+    minute = int(time.time() // 60)
+    key = f"rate:audit:{_client_ip(request)}:{minute}"
+    connection = redis.Redis.from_url(REDIS_URL, socket_connect_timeout=2, socket_timeout=2)
+    try:
+        count = connection.incr(key)
+        if count == 1:
+            connection.expire(key, 70)
+    except RedisError as exc:
+        raise HTTPException(status_code=503, detail="rate-limit service unavailable") from exc
+    if count > limit:
+        raise HTTPException(status_code=429, detail="audit rate limit exceeded; retry next minute")
+
+
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
     return {"status": "ok", "service": "perspecta-api"}
+
+
+@app.get("/readyz")
+def readyz() -> dict[str, str]:
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+        redis.Redis.from_url(REDIS_URL, socket_connect_timeout=2, socket_timeout=2).ping()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("readiness check failed", extra={"error_type": type(exc).__name__})
+        raise HTTPException(status_code=503, detail="database or queue unavailable") from exc
+    return {"status": "ready", "service": "perspecta-api"}
 
 
 @app.get("/")
@@ -95,8 +146,27 @@ def root() -> dict[str, str]:
     return {"service": "perspecta-api", "docs": "/docs"}
 
 
+@app.get("/ops", response_class=HTMLResponse)
+def ops_dashboard() -> str:
+    return (Path(__file__).with_name("ops_dashboard.html")).read_text(encoding="utf-8")
+
+
+@app.get("/ops/metrics")
+def ops_metrics(x_ops_token: str | None = Header(default=None)) -> dict:
+    expected_token = os.environ.get("OPS_DASHBOARD_TOKEN", "")
+    if os.environ.get("ENVIRONMENT", "local").lower() == "production" and not expected_token:
+        raise HTTPException(status_code=503, detail="operations dashboard token is not configured")
+    if expected_token and x_ops_token != expected_token:
+        raise HTTPException(status_code=401, detail="invalid operations dashboard token")
+    try:
+        return ops_snapshot()
+    except RedisError as exc:
+        raise HTTPException(status_code=503, detail="queue metrics unavailable") from exc
+
+
 @app.post("/api/audits", status_code=201)
-def create_audit(payload: AuditRequest, db: Session = Depends(get_db)) -> dict[str, str]:
+def create_audit(payload: AuditRequest, request: Request, db: Session = Depends(get_db)) -> dict[str, str]:
+    _enforce_audit_rate_limit(request)
     parsed = urlparse(payload.url)
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         raise HTTPException(status_code=422, detail="url must be an http(s) URL")
@@ -121,6 +191,15 @@ def create_audit(payload: AuditRequest, db: Session = Depends(get_db)) -> dict[s
     )
     db.commit()
 
+    logger.info(
+        "audit accepted",
+        extra={
+            "event": "audit_accepted",
+            "audit_id": audit_id,
+            "persona_count": len(payload.personas),
+        },
+    )
+
     try:
         queue = _queue()
         for persona in payload.personas:
@@ -130,11 +209,22 @@ def create_audit(payload: AuditRequest, db: Session = Depends(get_db)) -> dict[s
                 persona,
                 job_timeout=600,
                 result_ttl=86400,
+                retry=Retry(max=3, interval=[30, 120, 300]),
+                on_failure=mark_job_failed,
             )
     except RedisError as exc:
+        logger.exception(
+            "audit queue unavailable",
+            extra={"event": "audit_enqueue_failed", "audit_id": audit_id},
+        )
         raise HTTPException(
-            status_code=503, detail=f"queue unavailable (audit {audit_id} created as queued): {exc}"
+            status_code=503, detail=f"queue unavailable (audit {audit_id} remains queued)"
         ) from exc
+
+    logger.info(
+        "audit jobs enqueued",
+        extra={"event": "audit_jobs_enqueued", "audit_id": audit_id, "job_count": len(payload.personas)},
+    )
 
     return {"audit_id": audit_id}
 
