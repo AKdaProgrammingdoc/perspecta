@@ -108,7 +108,13 @@ fake drops out with no worker changes. Job timeout is 600s, result TTL 24h
 The API and worker emit structured JSON logs. Each worker completion logs
 `audit_id`, persona, terminal status, duration, token count and reported model
 cost; worker exceptions are logged as `worker_job_failed` and remain visible
-in RQ's failed-job registry. API liveness is `/healthz`; `/readyz` checks
+in RQ's failed-job registry. When `OPS_ALERT_WEBHOOK_URL` is configured as a
+platform secret using an HTTPS endpoint, exhausted worker retries also POST a compact JSON alert
+containing the event, audit ID, persona, exception class and timestamp. The
+delivery timeout is controlled by `OPS_ALERT_TIMEOUT_S`; delivery errors are
+logged and never mask the job failure. Without a webhook URL, failures remain
+visible in structured logs, RQ's failed-job registry and `/ops`, but no
+external notification is sent. API liveness is `/healthz`; `/readyz` checks
 Postgres and Redis. The built-in operations page is `/ops`; its JSON endpoint
 `/ops/metrics` reports queue depth, registered workers, active and failed jobs,
 audits in the last hour, p95 completed-audit duration, persona success rate,
@@ -159,8 +165,7 @@ for this zero-cost route.
 
 Free tiers have limits and may pause, expire, restart without persistence, or
 change. They are demo infrastructure, not a production SLO. The local queue
-autoscaler is for demonstration; hosted queue-depth autoscaling and alert
-delivery must use a platform feature that is verified to exist. Configure
-provider alerts on worker errors/failed-job growth and queue age before calling
-any deployment production-ready. Never expose a public Redis/Postgres port or
-put provider secrets in Git.
+autoscaler is for demonstration; hosted queue-depth autoscaling must use a
+platform feature that is verified to exist. The webhook covers exhausted
+worker retries; queue-age alerts still require a provider monitor. Never
+expose a public Redis/Postgres port or put provider secrets in Git.

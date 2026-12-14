@@ -54,3 +54,15 @@
 2. Confirmed injected env names for Redis and blob storage (if offered).
 3. `LLM_MODEL` / `LLM_API_KEY` set as Infriqa secrets (never in repo).
 4. Custom domain (Launch+) vs default `*.infriqa.ai` subdomain (Free).
+
+## Operations implementation status
+
+- Structured logs, `/readyz`, retries, queue-depth local demo scaling, metrics,
+  and per-IP audit rate limiting are implemented in `main`.
+- Terminal worker-retry failures can POST a provider-neutral JSON webhook when
+  `OPS_ALERT_WEBHOOK_URL` is configured as a secret. No webhook destination is
+  configured in this repo, so real notifications still need an operator-owned
+  endpoint. Queue-age and service-health alert thresholds still depend on a
+  verified platform monitor.
+- The `/ops` dashboard and ten-audit demonstration ran locally. No cloud
+  resources or public application URL have been provisioned.

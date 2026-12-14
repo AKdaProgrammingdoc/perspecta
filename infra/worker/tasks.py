@@ -11,6 +11,7 @@ import logging
 import time
 from datetime import datetime, timezone
 
+from infra.app.alerts import notify_worker_failure
 from infra.app.db import SessionLocal
 from infra.app.models import AuditRow, PersonaResultRow
 
@@ -80,6 +81,12 @@ def mark_job_failed(job, connection, exc_type, exc_value, traceback) -> None:
     logger.error(
         "worker job retries exhausted; alert",
         extra={"event": "worker_job_retries_exhausted", "audit_id": audit_id, "persona": persona},
+    )
+    notify_worker_failure(
+        audit_id=audit_id,
+        persona=persona,
+        failure_class=getattr(exc_type, "__name__", str(exc_type)),
+        retries_exhausted=True,
     )
 
 
