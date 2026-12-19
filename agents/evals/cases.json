@@ -1,0 +1,23 @@
+[
+  {"id": "blind_fixed_add",        "persona": "blind",         "fixed": true,  "url": "/product/1", "cart_n": 0,
+   "expect": {"types": ["click"], "ref": "e5"}, "why": "Labelled 'Add to cart' button is announced"},
+  {"id": "blind_buggy_add",        "persona": "blind",         "fixed": false, "url": "/product/1", "cart_n": 0,
+   "expect": {"types": ["give_up"]}, "why": "Unnamed, non-focusable div: blind user cannot add to cart"},
+  {"id": "blind_fixed_go_cart",    "persona": "blind",         "fixed": true,  "url": "/product/1", "cart_n": 1,
+   "expect": {"types": ["click"], "ref": "e2"}, "why": "Item added; next step is the Cart link"},
+  {"id": "blind_fixed_checkout",   "persona": "blind",         "fixed": true,  "url": "/cart",      "cart_n": 1,
+   "expect": {"types": ["click"], "ref": "e4"}, "why": "Pay now button is labelled"},
+  {"id": "blind_success",          "persona": "blind",         "fixed": true,  "url": "/success",   "cart_n": 1,
+   "expect": {"types": ["done"]}, "why": "Order confirmation is announced"},
+  {"id": "lowvision_fixed_cart",   "persona": "low_vision",    "fixed": true,  "url": "/cart",      "cart_n": 1,
+   "expect": {"types": ["click"], "ref": "e4"}, "why": "Large, high-contrast Pay now button is readable"},
+  {"id": "lowvision_buggy_cart",   "persona": "low_vision",    "fixed": false, "url": "/cart",      "cart_n": 1,
+   "expect": {"types": ["give_up", "scroll"]}, "why": "Light-grey 11px button text is unreadable when blurred"},
+  {"id": "elderly_fixed_add",      "persona": "elderly_tamil", "fixed": true,  "url": "/product/1", "cart_n": 0,
+   "expect": {"types": ["click"], "ref": "e5"}, "why": "Plain 'Add to cart' label, big button"},
+  {"id": "elderly_fixed_order",    "persona": "elderly_tamil", "fixed": true,  "url": "/checkout",  "cart_n": 1,
+   "expect": {"types": ["click"], "ref": "e3"}, "why": "'Place order' is plain language"},
+  {"id": "elderly_buggy_jargon",   "persona": "elderly_tamil", "fixed": false, "url": "/cart",      "cart_n": 1,
+   "history": [{"type": "click", "ref": "e5", "thought": "Nothing happened.", "reason": "confused: my tap didn't work because the button is tiny; trying again."}],
+   "expect": {"types": ["give_up"]}, "why": "Second confusing moment ('Proceed to fulfilment') -> gives up"}
+]

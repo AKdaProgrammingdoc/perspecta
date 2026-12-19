@@ -20,5 +20,6 @@ services:
       S3_PUBLIC_BASE_URL: ""
       S3_PUBLIC_READ: "false"
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    shm_size: "1gb"
     command: ["python", "-m", "infra.worker.main"]
     restart: unless-stopped

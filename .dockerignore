@@ -7,4 +7,4 @@ venv
 node_modules
 web/node_modules
 web/.next
-artifacts
+**/artifacts

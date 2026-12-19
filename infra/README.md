@@ -19,7 +19,7 @@ docker compose up --build
 | `worker` | — | Bare RQ worker on queue `perspecta` until Step 5 |
 | `redis` | localhost:6379 | Queue broker, AOF persistence |
 | `postgres` | localhost:5433 (host) → 5432 (container) | Data in named volume `pgdata`; host port 5433 avoids clashing with a host PostgreSQL on 5432 |
-| `web` | http://localhost:3000 | Static skeleton until P4's Next.js app lands |
+| `web` | http://localhost:3000 | Dashboard; demo shop at http://localhost:3000/demo-shop/ |
 
 Stop with `docker compose down`; wipe data with `docker compose down -v`.
 
@@ -94,14 +94,13 @@ from engine.runner import run_persona
 result = run_persona(persona: str, url: str, task: str, audit_id: str) -> PersonaResult
 ```
 
-Seam: `tasks._load_run_persona()` imports `engine.runner.run_persona` if it
-exists, else falls back to `infra/worker/fake_engine.run_persona` — a
-deterministic mock (sleeps `FAKE_RUN_SLEEP_S`, default 2s; uploads
-placeholder screenshots/video to storage; blind→`success`,
-low_vision→`failed` with a contrast failure, elderly_tamil→`gave_up`).
-Integration day: P2 ships `engine/runner.py` with that signature and the
-fake drops out with no worker changes. Job timeout is 600s, result TTL 24h
-(set at enqueue in `infra/app/main.py`).
+Integrated (Step 9): `tasks._load_run_persona()` imports the real
+`engine.runner.run_persona` (Playwright + agents). `USE_FAKE_ENGINE=true` forces
+the deterministic `infra/worker/fake_engine.py` (no browser), which is also used
+automatically if Playwright is not installed. The worker then uploads the engine's
+local screenshots/video to object storage, merges axe-core violations onto the
+audit (row-locked, de-duplicated by rule) and applies `URL_REWRITES` so audits of
+`http://localhost:3000/...` reach the `web` container.
 
 ## Operations and zero-cost demo (Steps 7–8)
 

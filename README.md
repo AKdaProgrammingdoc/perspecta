@@ -35,7 +35,7 @@ task-level failures. It complements axe — it does not replace it.
 /agents            P1 — brain: prompts, llm.py wrapper, persona logic
 /engine            P2 — browser: Playwright run_persona(), screenshots, video
 /infra             P3 — API, queue, DB, deploy, ops  (FastAPI + Redis/RQ + Postgres)
-/web               P4 — dashboard + demo site (Next.js + Tailwind)
+/web               P4 — dashboard + demo shop (static HTML/JS, no build step)
 /shared/contracts.py  Pydantic models shared by everyone — DO NOT CHANGE
                       without telling the whole team first
 ```
@@ -78,8 +78,38 @@ Node.js 20 LTS, Docker Desktop.
    Copy-Item .env.example .env
    ```
 
-3. Service-by-service setup (`docker-compose.yml`, FastAPI app, worker, web
-   app) is added step by step — see each folder's README.
+3. Start everything:
+
+   ```powershell
+   docker compose up --build
+   ```
+
+   - Dashboard: http://localhost:3000 → click **Use demo shop (buggy)** → **Run audit**
+   - Demo shop: http://localhost:3000/demo-shop/ (`?fixed=1` for the fixed version)
+   - API docs: http://localhost:8000/docs · Ops dashboard: http://localhost:8000/ops
+
+   Without `LLM_API_KEY` the personas run in offline rule-based mode (good for demos and
+   tests). Put a vision-capable `LLM_MODEL` + `LLM_API_KEY` in `.env` for real AI personas.
+
+## Tests (no Docker needed)
+
+```bash
+pip install -r infra/requirements.txt -r engine/requirements.txt -r agents/requirements.txt fakeredis pytest
+python -m playwright install chromium
+python -m pytest agents/tests infra/tests -q
+```
+
+`infra/tests/test_pipeline_e2e.py` runs the whole pipeline (API → queue → worker → real
+Chromium → brain → storage → report) against the demo shop with SQLite + fakeredis.
+
+## Status (Step 9: integration)
+
+| Part | State |
+|---|---|
+| `/agents` | Brain, 3 personas, diagnosis (WCAG + code fix), score, mock model, evals, 29 tests |
+| `/engine` | Playwright runner wired to the brain; real 200% zoom; `[eN]` screenshot marks; keyboard-reachability; axe-core on every page |
+| `/infra` | API, queue, worker uploads screenshots/videos, merges axe results, score = 75 × task + 25 rules |
+| `/web` | Dashboard + demo shop + sample report |
 
 ## Shared contracts
 

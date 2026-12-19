@@ -7,8 +7,8 @@ GET  /api/audits/{id}   assemble AuditReport from the rows.
 GET  /healthz           liveness (used by the compose healthcheck).
 CORS                    origins from CORS_ORIGINS env (comma-separated).
 
-Score v1: percentage of *finished* personas with status "success"
-(0 while none have finished). Axe penalties join in later steps.
+Score (agents/score.py): 75 x (finished personas that succeeded / finished
+personas) + max(0, 25 - axe penalties). 0 while no persona has finished.
 """
 
 import logging
@@ -30,7 +30,7 @@ from sqlalchemy import text
 from starlette.responses import HTMLResponse
 
 from infra.app import storage
-from infra.app.db import get_db, init_db
+from infra.app.db import engine, get_db, init_db
 from infra.app.models import AuditRow, PersonaResultRow
 from infra.app.observability import configure_logging
 from infra.app.ops import snapshot as ops_snapshot
@@ -85,12 +85,14 @@ def _derive_status(rows: list[PersonaResultRow]) -> str:
     return "queued"
 
 
-def _compute_score(rows: list[PersonaResultRow]) -> int:
+def _compute_score(rows: list[PersonaResultRow], axe_violations: list | None = None) -> int:
+    from agents.score import score
+
     finished = [r for r in rows if r.status in TERMINAL_STATUSES]
     if not finished:
         return 0
-    successes = sum(1 for r in finished if r.status == "success")
-    return round(100 * successes / len(finished))
+    results = [PersonaResult(audit_id=r.audit_id, persona=r.persona, status=r.status) for r in finished]
+    return score(results, axe_violations or [])
 
 
 def _client_ip(request: Request) -> str:
@@ -261,5 +263,5 @@ def get_audit(audit_id: str, db: Session = Depends(get_db)) -> AuditReport:
             for row in rows
         ],
         axe_violations=audit.axe_violations or [],
-        score=_compute_score(rows),
+        score=_compute_score(rows, audit.axe_violations),
     )

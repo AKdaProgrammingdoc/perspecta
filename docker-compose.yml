@@ -4,8 +4,8 @@
 #
 # Step 2 scope: `api` ships with a minimal /healthz app (extended in Step 3),
 # `worker` runs a bare RQ worker listening on the "perspecta" queue (jobs in Step 5),
-# `web` is a static skeleton page (P4 replaces it with the Next.js app;
-# the service name and http://localhost:3000 URL stay the same).
+# `web` serves the dashboard (http://localhost:3000) and the demo shop
+# (http://localhost:3000/demo-shop/) as static files.
 name: perspecta
 
 services:
@@ -106,6 +106,7 @@ services:
       start_period: 15s
 
   worker:
+    # Step 9: same image as api (Playwright Chromium + agents + engine).
     build:
       context: .
       dockerfile: Dockerfile
@@ -116,6 +117,10 @@ services:
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       S3_ENDPOINT_URL: http://minio:9000
       S3_PUBLIC_READ: ${S3_PUBLIC_READ:-true}
+      # The dashboard runs at localhost:3000; inside compose the demo shop is http://web.
+      URL_REWRITES: ${URL_REWRITES:-http://localhost:3000=>http://web;http://127.0.0.1:3000=>http://web}
+    # Chromium needs more shared memory than Docker's 64 MB default.
+    shm_size: "1gb"
     # Step 5: our own worker entrypoint (infra/worker/main.py) on the
     # "perspecta" queue; REDIS_URL comes from the environment above.
     command: ["python", "-m", "infra.worker.main"]
@@ -133,12 +138,13 @@ services:
       retries: 5
       start_period: 15s
 
+  # Step 9: dashboard (/) + demo shop (/demo-shop/) as static files.
   web:
     image: nginx:1.27-alpine
     ports:
       - "3000:80"
     volumes:
-      - ./web/index.html:/usr/share/nginx/html/index.html:ro
+      - ./web:/usr/share/nginx/html:ro
 
 volumes:
   pgdata:

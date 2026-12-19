@@ -1,0 +1,26 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2937; background: #faf7f2; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: #fff; border-bottom: 1px solid #ece6dc; }
+.logo { font-weight: 800; font-size: 20px; color: #7c2d12; text-decoration: none; }
+.cart-link { font-weight: 600; color: #1d4ed8; text-decoration: none; padding: 10px 14px; border-radius: 8px; }
+.cart-link:focus-visible, .btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+main { max-width: 880px; margin: 0 auto; padding: 24px 20px 48px; }
+.product { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 700px) { .product { grid-template-columns: 1fr; } }
+.photo { aspect-ratio: 4 / 3; border-radius: 14px; background:
+  repeating-linear-gradient(135deg, #b91c1c 0 14px, #991b1b 14px 28px),
+  #b91c1c; position: relative; overflow: hidden; }
+.photo::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 22%; background: repeating-linear-gradient(90deg, #f59e0b 0 10px, #d97706 10px 20px); }
+h1 { font-size: 26px; margin: 0 0 6px; }
+.price { font-size: 22px; font-weight: 700; color: #166534; margin: 6px 0 14px; }
+.desc { line-height: 1.55; margin: 0 0 20px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; font-size: 18px; font-weight: 700; padding: 14px 22px; min-height: 52px; cursor: pointer; text-decoration: none; }
+.btn.primary { background: #1d4ed8; color: #fff; }
+.btn.go { background: #15803d; color: #fff; }
+.note { font-size: 15px; color: #166534; min-height: 22px; margin-top: 12px; }
+.panel { background: #fff; border: 1px solid #ece6dc; border-radius: 14px; padding: 20px; }
+.row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1ece4; font-size: 17px; }
+/* ---- planted bugs (only rendered without ?fixed=1) ---- */
+.bug-add { width: 56px; height: 40px; border-radius: 8px; background: #f59e0b; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.bug-faint { background: #fff; color: #c8c8c8; border: 1px solid #eee; font-size: 11px; height: 24px; padding: 0 8px; border-radius: 4px; cursor: pointer; }
+.bug-small { background: #e5e7eb; color: #111; border: 0; font-size: 12px; height: 24px; padding: 0 8px; border-radius: 4px; cursor: pointer; }

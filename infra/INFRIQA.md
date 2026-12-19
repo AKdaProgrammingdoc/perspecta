@@ -41,11 +41,11 @@
 | Local (compose) | Infriqa Managed | Notes |
 |---|---|---|
 | `api` (root Dockerfile, `$PORT`, alembic upgrade on boot) | the app container | HTTP ingress, `/healthz` |
-| `worker` (`python -m infra.worker.main`) | 2nd process in the app container **or** separate worker service if the plan offers one | Free single-app shape has no separate worker; decide from console add-ons |
+| `worker` (`python -m infra.worker.main`) | 2nd process in the app container (`RUN_WORKER_IN_APP=true`) **or** separate worker service if the plan offers one | Root Dockerfile is the Playwright image, so the in-app worker has Chromium |
 | `redis` | managed Redis if injected (`REDIS_URL`?) else in-container redis-server | Queue must not be on ephemeral container fs if Postgres/Redis are external; confirm injected env names in console |
 | `postgres` | Managed Postgres (`DATABASE_URL` injected) | Switch `DATABASE_URL`, `POSTGRES_PASSWORD` etc. to secrets; run alembic (entrypoint already does) |
 | `minio` (local) | Infriqa blob / S3-compatible storage via `S3_*` secrets | `storage.py` already env-driven; confirm endpoint/bucket env names, set `S3_PUBLIC_READ` per production choice |
-| `web` (P4 Next.js) | same app (served/static) or separate static deploy per plan | P4 decides how the dashboard ships; API CORS already allows the web origin |
+| `web` (static dashboard + demo shop) | separate static deploy (e.g. Render static site from `./web`) | set `web/config.js` API URL and add the web origin to `CORS_ORIGINS` |
 
 ## Open decisions before first deploy
 

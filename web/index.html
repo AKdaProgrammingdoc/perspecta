@@ -1,21 +1,66 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Perspecta</title>
-    <style>
-      body { font-family: system-ui, sans-serif; margin: 3rem auto; max-width: 42rem; padding: 0 1rem; line-height: 1.5; }
-      code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 0.25rem; }
-    </style>
-  </head>
-  <body>
-    <h1>Perspecta</h1>
-    <p><strong>Build Beyond Perspective — see your site through their eyes.</strong></p>
-    <p>
-      Local stack skeleton is running (Step 2). The real dashboard is the Next.js app
-      built by P4 in <code>/web</code>; this page only proves the <code>web</code> service is up.
-      API health: <code>GET http://localhost:8000/healthz</code>
-    </p>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perspecta – see your site through their eyes</title>
+  <meta name="description" content="AI persona agents that try real tasks on your website the way blind, low-vision and elderly users do.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="wrap head">
+      <a class="brand" href="./" aria-label="Perspecta home">
+        <span class="rings" aria-hidden="true"><i></i><i></i><i></i></span>Perspecta
+      </a>
+      <p class="tag">Build Beyond Perspective: see your site through their eyes</p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="panel" aria-labelledby="new-audit">
+      <h1 id="new-audit">Run an accessibility audit</h1>
+      <p class="lead">Three AI personas try your task in a real browser. Each one only perceives the page the way that person does.</p>
+      <form id="audit-form" novalidate>
+        <div class="field">
+          <label for="url">Website URL</label>
+          <input id="url" name="url" type="url" required placeholder="https://your-site.in/product/1" autocomplete="url">
+        </div>
+        <div class="field">
+          <label for="task">Task to complete</label>
+          <textarea id="task" name="task" rows="2" required>Add the Chettinad Cotton Saree to the cart and place the order.</textarea>
+        </div>
+        <fieldset class="field">
+          <legend>Personas</legend>
+          <div class="personas-pick">
+            <label class="pick"><input type="checkbox" name="persona" value="blind" checked>
+              <span><strong>Meena · blind</strong><small>Screen reader only: reads the accessibility tree</small></span></label>
+            <label class="pick"><input type="checkbox" name="persona" value="low_vision" checked>
+              <span><strong>Rajan · low vision</strong><small>200% zoom, blurred screenshot</small></span></label>
+            <label class="pick"><input type="checkbox" name="persona" value="elderly_tamil" checked>
+              <span><strong>Lakshmi · 68, Tamil-first</strong><small>Phone screen; jargon and tiny buttons confuse her</small></span></label>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <button class="btn primary" type="submit" id="run">Run audit</button>
+          <button class="btn ghost" type="button" id="demo-buggy">Use demo shop (buggy)</button>
+          <button class="btn ghost" type="button" id="demo-fixed">Use demo shop (fixed)</button>
+          <button class="btn link" type="button" id="sample">View a sample report</button>
+        </div>
+        <p id="form-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <p id="live" class="sr-only" role="status" aria-live="polite"></p>
+    <section id="report" class="report" hidden aria-labelledby="report-title"></section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Perspecta runs axe-core for rule checks and AI personas for real tasks. It complements automated scanners; it does not replace testing with disabled users.</p>
+    <p class="api-line">API: <code id="api-base"></code> · <a href="#" id="change-api">change</a></p>
+  </footer>
+  <script src="app.js"></script>
+</body>
 </html>

@@ -1,0 +1,192 @@
+{
+  "audit_id": "e757a552-7d08-4251-94a4-470e854f5bb4",
+  "url": "https://demo-shop.perspecta.dev/",
+  "task": "Add the Chettinad Cotton Saree to the cart and place the order.",
+  "created_at": "2026-12-19T17:18:31.269642Z",
+  "status": "done",
+  "results": [
+    {
+      "audit_id": "e757a552-7d08-4251-94a4-470e854f5bb4",
+      "persona": "blind",
+      "status": "gave_up",
+      "steps": [
+        {
+          "n": 1,
+          "action": {
+            "type": "give_up",
+            "ref": null,
+            "text": null,
+            "thought": "NVDA only says 'clickable' with no label, and Tab never reaches it.",
+            "reason": "I can't find an 'Add to cart' button. The screen reader only finds an unlabeled clickable item that I can't reach or activate with the keyboard."
+          },
+          "screenshot_url": "audits/e757a552-7d08-4251-94a4-470e854f5bb4/blind/steps/step-1.png"
+        }
+      ],
+      "failure": {
+        "step": 1,
+        "reason": "A blind screen-reader user could not find or activate the \"Add to cart\" control: it is a clickable <div> with no accessible name and it cannot be reached with the keyboard, so the screen reader never announces it and the task cannot be completed.",
+        "element_html": "<div class=\"bug-add\" id=\"add\" onclick=\"window.__add()\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#111\" stroke-width=\"2\"><path d=\"M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6\"></path><circle cx=\"9\" cy=\"19\" r=\"1.5\"></circle><circle cx=\"17\" cy=\"19\" r=\"1.5\"></circle></svg></div>",
+        "wcag_ref": "4.1.2 Name, Role, Value (Level A)",
+        "fix_code": "BEFORE:\n<div class=\"bug-add\" id=\"add\" onclick=\"window.__add()\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#111\" stroke-width=\"2\"><path d=\"M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6\"></path><circle cx=\"9\" cy=\"19\" r=\"1.5\"></circle><circle cx=\"17\" cy=\"19\" r=\"1.5\"></circle></svg></div>\nAFTER:\n<button type=\"button\" class=\"add-btn\" onclick=\"addToCart()\" aria-label=\"Add to cart\"><svg aria-hidden=\"true\">…</svg> Add to cart</button>"
+      },
+      "video_url": "audits/e757a552-7d08-4251-94a4-470e854f5bb4/blind/video.webm",
+      "duration_s": 1.723,
+      "tokens": 0,
+      "cost_usd": 0.0
+    },
+    {
+      "audit_id": "e757a552-7d08-4251-94a4-470e854f5bb4",
+      "persona": "low_vision",
+      "status": "gave_up",
+      "steps": [
+        {
+          "n": 1,
+          "action": {
+            "type": "click",
+            "ref": "e3",
+            "text": null,
+            "thought": "I can make out the big cart icon button clearly.",
+            "reason": "Clicking the big cart icon button."
+          },
+          "screenshot_url": "audits/e757a552-7d08-4251-94a4-470e854f5bb4/low_vision/steps/step-1.png"
+        },
+        {
+          "n": 2,
+          "action": {
+            "type": "click",
+            "ref": "e2",
+            "text": null,
+            "thought": "I can make out \"Cart (1)\" clearly.",
+            "reason": "Clicking \"Cart (1)\"."
+          },
+          "screenshot_url": "audits/e757a552-7d08-4251-94a4-470e854f5bb4/low_vision/steps/step-2.png"
+        },
+        {
+          "n": 3,
+          "action": {
+            "type": "scroll",
+            "ref": null,
+            "text": "down",
+            "thought": "There's a faint grey shape... I can't read it.",
+            "reason": "Can't read the only button-like shape; scrolling to look for something clearer."
+          },
+          "screenshot_url": "audits/e757a552-7d08-4251-94a4-470e854f5bb4/low_vision/steps/step-3.png"
+        },
+        {
+          "n": 4,
+          "action": {
+            "type": "give_up",
+            "ref": null,
+            "text": null,
+            "thought": "Still just a faint grey smudge. I can't read it.",
+            "reason": "I can see a faint grey bar where a button might be, but its text is too small and too light for me to read."
+          },
+          "screenshot_url": "audits/e757a552-7d08-4251-94a4-470e854f5bb4/low_vision/steps/step-4.png"
+        }
+      ],
+      "failure": {
+        "step": 4,
+        "reason": "A low-vision user (zoomed, blurry vision) could not read the \"Proceed to fulfilment\" button: its text is too small and too light against the background, so at 200% zoom it is an unreadable smudge.",
+        "element_html": "<button type=\"button\" class=\"bug-faint\" onclick=\"window.__go('checkout.html')\">Proceed to fulfilment</button>",
+        "wcag_ref": "1.4.3 Contrast (Minimum) (Level AA)",
+        "fix_code": "BEFORE:\n.checkout-btn { color: #c8c8c8; background: #ffffff; font-size: 11px; }\nAFTER:\n.checkout-btn { color: #ffffff; background: #1a56db; font-size: 16px; font-weight: 600; padding: 12px 20px; }  /* contrast 6.8:1 */"
+      },
+      "video_url": "audits/e757a552-7d08-4251-94a4-470e854f5bb4/low_vision/video.webm",
+      "duration_s": 3.58,
+      "tokens": 0,
+      "cost_usd": 0.0
+    },
+    {
+      "audit_id": "e757a552-7d08-4251-94a4-470e854f5bb4",
+      "persona": "elderly_tamil",
+      "status": "gave_up",
+      "steps": [
+        {
+          "n": 1,
+          "action": {
+            "type": "click",
+            "ref": "e3",
+            "text": null,
+            "thought": "the cart picture button, that I understand.",
+            "reason": "Tapping the cart picture button."
+          },
+          "screenshot_url": "audits/e757a552-7d08-4251-94a4-470e854f5bb4/elderly_tamil/steps/step-1.png"
+        },
+        {
+          "n": 2,
+          "action": {
+            "type": "click",
+            "ref": "e2",
+            "text": null,
+            "thought": "\"Cart (1)\", that I understand.",
+            "reason": "Tapping \"Cart (1)\"."
+          },
+          "screenshot_url": "audits/e757a552-7d08-4251-94a4-470e854f5bb4/elderly_tamil/steps/step-2.png"
+        },
+        {
+          "n": 3,
+          "action": {
+            "type": "scroll",
+            "ref": null,
+            "text": "down",
+            "thought": "\"Proceed to fulfilment\"... enna artham?",
+            "reason": "confused: I don't understand \"Proceed to fulfilment\"; looking for a clearer button."
+          },
+          "screenshot_url": "audits/e757a552-7d08-4251-94a4-470e854f5bb4/elderly_tamil/steps/step-3.png"
+        },
+        {
+          "n": 4,
+          "action": {
+            "type": "give_up",
+            "ref": null,
+            "text": null,
+            "thought": "\"Proceed to fulfilment\"? Puriyala. I won't press a money button I don't understand.",
+            "reason": "confused: I don't understand \"Proceed to fulfilment\", so I won't risk pressing it. I'll ask my grandson for help."
+          },
+          "screenshot_url": "audits/e757a552-7d08-4251-94a4-470e854f5bb4/elderly_tamil/steps/step-4.png"
+        }
+      ],
+      "failure": {
+        "step": 4,
+        "reason": "An elderly Tamil-first user did not understand the button label \"Proceed to fulfilment\" (the word \"fulfilment\" is jargon) and would not risk pressing an unclear payment button, so she gave up.",
+        "element_html": "<button type=\"button\" class=\"bug-faint\" onclick=\"window.__go('checkout.html')\">Proceed to fulfilment</button>",
+        "wcag_ref": "3.1.5 Reading Level (Level AAA) · 2.4.6 Headings and Labels (Level AA)",
+        "fix_code": "BEFORE:\n<button type=\"button\" class=\"bug-faint\" onclick=\"window.__go('checkout.html')\">Proceed to fulfilment</button>\nAFTER:\n<button class=\"cta\" style=\"min-height:48px;font-size:18px\">Pay now · பணம் செலுத்து</button>"
+      },
+      "video_url": "audits/e757a552-7d08-4251-94a4-470e854f5bb4/elderly_tamil/video.webm",
+      "duration_s": 3.283,
+      "tokens": 0,
+      "cost_usd": 0.0
+    }
+  ],
+  "axe_violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "help_url": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT"
+      ],
+      "nodes": [
+        {
+          "html": "<button type=\"button\" class=\"bug-faint\" onclick=\"window.__go('checkout.html')\">Proceed to fulfilment</button>",
+          "target": [
+            "button"
+          ],
+          "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.67 (foreground color: #c8c8c8, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "page": "http://127.0.0.1:36287/demo-shop/cart.html"
+        }
+      ]
+    }
+  ],
+  "score": 22
+}
